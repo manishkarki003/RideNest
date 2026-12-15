@@ -6,12 +6,12 @@
             <p class="eyebrow">Owner workspace</p>
             <h1>My vehicles</h1>
         </div><a class="button" href="{% url 'vehicles:add' %}">Add vehicle</a>
-    </div>{% if vehicles %}<div class="vehicle-grid">{% for vehicle in vehicles %}<article class="vehicle-card">{% if
-            vehicle.primary_image %}<img src="{{ vehicle.primary_image.image.url }}" alt="{{ vehicle.name }}">{% endif
-            %}<div><span class="status {{ vehicle.approval_status }}">{{ vehicle.get_approval_status_display }}</span>
+    </div>{% if vehicles %}<div class="vehicle-grid">{% for vehicle in vehicles %}<article class="vehicle-card">
+            {% if vehicle.primary_image %}<img src="{{ vehicle.primary_image.image.url }}" alt="{{ vehicle.name }}">{% endif %}
+            <div><span class="status {{ vehicle.approval_status }}">{{ vehicle.get_approval_status_display }}</span>
                 <h2><a href="{% url 'vehicles:detail' vehicle.slug %}">{{ vehicle.name }}</a></h2>
-                <p>{{ vehicle.brand }} {{ vehicle.model }} · {{ vehicle.manufacturing_year }}</p><strong>Rs. {{
-                    vehicle.rental_price_per_day }} / day</strong>
+                <p>{{ vehicle.brand }} {{ vehicle.model }} · {{ vehicle.manufacturing_year }}</p>
+                <strong>Rs. {{ vehicle.rental_price_per_day }} / day</strong>
             </div>
         </article>{% endfor %}</div>{% else %}<div class="empty-state">
         <h2>No vehicles yet</h2>

@@ -7,16 +7,16 @@
             <h1>{{ vehicle.name }}</h1>
             <p>{{ vehicle.brand }} {{ vehicle.model }} · {{ vehicle.registration_number }}</p>
         </div><span class="status {{ vehicle.approval_status }}">{{ vehicle.get_approval_status_display }}</span>
-    </div>{% if vehicle.rejection_reason %}<p class="rejection">Rejection reason: {{ vehicle.rejection_reason }}</p>{%
-    endif %}<div class="vehicle-images">{% for vehicle_image in vehicle.images.all %}<img
+    </div>{% if vehicle.rejection_reason %}<p class="rejection">Rejection reason: {{ vehicle.rejection_reason }}</p>
+    {% endif %}<div class="vehicle-images">{% for vehicle_image in vehicle.images.all %}<img
             src="{{ vehicle_image.image.url }}"
             alt="{{ vehicle.name }}{% if vehicle_image.is_primary %} primary image{% endif %}">{% empty %}<div
             class="image-placeholder">No images added yet</div>{% endfor %}</div>
     <div class="vehicle-actions">{% if vehicle.approval_status == 'draft' or vehicle.approval_status == 'rejected' %}<a
             class="button" href="{% url 'vehicles:edit' vehicle.slug %}">Edit vehicle</a>
         <form method="post" action="{% url 'vehicles:submit' vehicle.slug %}">{% csrf_token %}<button
-                class="button button-outline" type="submit">Submit for approval</button></form>{% endif %}{% if
-        vehicle.approval_status == 'draft' %}<form method="post" action="{% url 'vehicles:delete' vehicle.slug %}"
+                class="button button-outline" type="submit">Submit for approval</button></form>{% endif %}
+        {% if vehicle.approval_status == 'draft' %}<form method="post" action="{% url 'vehicles:delete' vehicle.slug %}"
             onsubmit="return confirm('Delete this draft vehicle?');">{% csrf_token %}<button class="danger-button"
                 type="submit">Delete draft</button></form>{% endif %}
     </div>
