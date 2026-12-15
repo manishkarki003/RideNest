@@ -253,6 +253,7 @@
 .booking-page .booking-status-confirmed { background: var(--bp-blue-bg); color: var(--bp-blue); }
 .booking-page .booking-status-completed { background: var(--bp-green-bg); color: var(--bp-green); }
 .booking-page .booking-status-cancelled { background: var(--bp-red-bg); color: var(--bp-red); }
+.booking-page .booking-status-rejected { background: #F1F5F9; color: #475569; }
 
 .booking-page .booking-card-body {
     padding: 24px 28px;
@@ -309,15 +310,108 @@
     font-size: 0.95rem;
 }
 
-.booking-timeline{
-    display:flex;
-    align-items:center;
-    gap:0;
-    font-size: 0.9rem;
-    text-decoration: none;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: background 0.2s var(--bp-ease), border-color 0.2s var(--bp-ease), color 0.2s var(--bp-ease), transform 0.2s var(--bp-ease);
+/* Phase 0B reconstruction of rules lost when this block was corrupted.
+   [recovered] = the value survived in the corrupted block; every other value is reconstructed. */
+.booking-page .booking-timeline {
+    display: flex; /* [recovered] */
+    align-items: center; /* [recovered] */
+    gap: 0; /* [recovered] */
+    margin-top: auto;
+}
+
+.booking-page .timeline-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.booking-page .timeline-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    box-shadow: 0 0 0 1px #CBD5E1;
+}
+
+.booking-page .timeline-step.is-complete .timeline-dot { background: var(--bp-primary); box-shadow: 0 0 0 1px #93C5FD; }
+.booking-page .timeline-step.is-cancelled .timeline-dot { background: #DC2626; box-shadow: 0 0 0 1px #FCA5A5; }
+
+.booking-page .timeline-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--bp-ink-faint);
+    white-space: nowrap;
+}
+
+.booking-page .timeline-step.is-complete .timeline-label { color: var(--bp-ink); }
+.booking-page .timeline-step.is-cancelled .timeline-label { color: var(--bp-red); }
+
+.booking-page .timeline-track {
+    flex: 1;
+    min-width: 24px;
+    height: 2px;
+    margin: 0 8px 22px;
+    border-radius: 999px;
+    background: #E2E8F0;
+}
+
+.booking-page .timeline-track.is-complete { background: var(--bp-primary); }
+
+.booking-page .booking-card-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    background: #fbfcfd;
+}
+
+.booking-page .booking-card-price {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.booking-page .price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 0.88rem;
+    color: var(--bp-ink);
+}
+
+.booking-page .price-label { color: var(--bp-ink-soft); }
+
+.booking-page .price-row-total {
+    padding-top: 12px;
+    border-top: 1px solid var(--bp-border);
+    font-size: 1rem;
+}
+
+.booking-page .price-row-total strong { font-size: 1.15rem; font-weight: 800; }
+
+.booking-page .booking-card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.booking-page .btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: var(--bp-radius-sm);
+    font-weight: 600;
+    font-size: 0.9rem; /* [recovered] */
+    text-decoration: none; /* [recovered] */
+    border: 1px solid transparent; /* [recovered] */
+    cursor: pointer; /* [recovered] */
+    transition: background 0.2s var(--bp-ease), border-color 0.2s var(--bp-ease), color 0.2s var(--bp-ease), transform 0.2s var(--bp-ease); /* [recovered] */
 }
 
 .booking-page .btn-action:hover { transform: translateY(-1px); }
