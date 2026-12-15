@@ -764,7 +764,9 @@
 .booking-detail-page .progress-line::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2563EB 0%,#60A5FA 100%);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--bp-ease)}
 .booking-detail-page .booking-progress-completed .progress-line::after{transform:scaleX(1)}
 .booking-detail-page .booking-progress-confirmed .progress-line:first-of-type::after{transform:scaleX(1)}
-.booking-detail-page .booking-progress-cancelled .progress-line::after{background:linear-gradient(90deg,#DC2626 0%,#F87171 100%);transform:scaleX(1)}
+.booking-detail-page .booking-progress-cancelled .progress-line::after,.booking-detail-page .booking-progress-rejected .progress-line::after{background:linear-gradient(90deg,#DC2626 0%,#F87171 100%);transform:scaleX(1)}
+/* Two-step progress (cancelled, rejected) fits without the three-step minimum width. */
+.booking-detail-page .booking-progress.booking-progress-cancelled,.booking-detail-page .booking-progress.booking-progress-rejected{min-width:0}
 
 .booking-detail-page .detail-callout{padding:20px 22px;display:flex;gap:14px;align-items:flex-start}
 .booking-detail-page .detail-callout-info{background:linear-gradient(180deg,#EFF6FF 0%,#DBEAFE 100%);border-color:#BFDBFE;color:#1E3A8A}
@@ -795,7 +797,7 @@
 .booking-detail-page .btn-action-ghost:hover{border-color:#CBD5E1;color:#0F172A}
 .booking-detail-page .btn-action-ghost:disabled{cursor:not-allowed;opacity:.6;transform:none;box-shadow:none}
 
-.booking-detail-page .booking-status{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:800;text-transform:capitalize;box-shadow:0 8px 18px rgba(15,23,42,.08)}
+.booking-detail-page .booking-status{position:static;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:800;text-transform:capitalize;box-shadow:0 8px 18px rgba(15,23,42,.08)}
 .booking-detail-page .booking-status-pending{background:#FEF3C7;color:#B45309}
 .booking-detail-page .booking-status-confirmed{background:#DBEAFE;color:#1D4ED8}
 .booking-detail-page .booking-status-completed{background:#DCFCE7;color:#15803D}
@@ -845,7 +847,7 @@
     .booking-detail-page .detail-hero-media{min-height:300px}
     .booking-detail-page .detail-hero h2{font-size:1.75rem}
     .booking-detail-page .booking-detail-header h1{font-size:1.9rem}
-    .booking-detail-page .booking-status{width:100%;justify-content:center}
+    .booking-detail-page .booking-detail-header .booking-status{width:auto;justify-content:center}
     .booking-detail-page .progress-scroll{margin-right:-4px}
     .booking-detail-page .booking-progress{min-width:520px}
     .booking-detail-page .booking-summary-card{padding:22px}

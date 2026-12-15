@@ -120,11 +120,11 @@
                             <span class="progress-label">Requested</span>
                         </div>
                         <div class="progress-line"></div>
-                        <div class="progress-step {% if booking.booking_status == 'confirmed' or booking.booking_status == 'completed' %}is-complete{% endif %}{% if booking.booking_status == 'cancelled' %}is-cancelled{% endif %}">
+                        <div class="progress-step {% if booking.booking_status == 'confirmed' or booking.booking_status == 'completed' %}is-complete{% endif %}{% if booking.booking_status == 'cancelled' or booking.booking_status == 'rejected' %}is-cancelled{% endif %}">
                             <span class="progress-dot"></span>
-                            <span class="progress-label">{% if booking.booking_status == 'cancelled' %}Cancelled{% else %}Confirmed{% endif %}</span>
+                            <span class="progress-label">{% if booking.booking_status == 'cancelled' or booking.booking_status == 'rejected' %}{{ booking.get_booking_status_display }}{% else %}Confirmed{% endif %}</span>
                         </div>
-                        {% if booking.booking_status != 'cancelled' %}
+                        {% if booking.booking_status != 'cancelled' and booking.booking_status != 'rejected' %}
                         <div class="progress-line"></div>
                         <div class="progress-step {% if booking.booking_status == 'completed' %}is-complete{% endif %}">
                             <span class="progress-dot"></span>

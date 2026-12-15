@@ -269,3 +269,26 @@ class BookingPageTemplateTests(BookingTestCase):
                     is_active=True,
                     approval_status=Vehicle.ApprovalStatus.APPROVED,
                 )
+
+    def test_detail_progress_steps_for_each_status(self):
+        # status: (progress labels, completed steps, stopped steps)
+        expected = {
+            "pending": (["Requested", "Confirmed", "Completed"], 1, 0),
+            "confirmed": (["Requested", "Confirmed", "Completed"], 2, 0),
+            "completed": (["Requested", "Confirmed", "Completed"], 3, 0),
+            "cancelled": (["Requested", "Cancelled"], 1, 1),
+            "rejected": (["Requested", "Rejected"], 1, 1),
+        }
+        all_labels = {"Requested", "Confirmed", "Completed", "Cancelled", "Rejected"}
+        self.client.force_login(self.renter)
+        for status, (labels, complete_steps, stopped_steps) in expected.items():
+            with self.subTest(status=status):
+                booking = self.make_booking(status, offset=2 + self.STATUSES.index(status) * 5)
+                response = self.client.get(self.detail_url(booking))
+                self.assertContains(response, f"booking-progress booking-progress-{status}")
+                for label in labels:
+                    self.assertContains(response, f'<span class="progress-label">{label}</span>', count=1)
+                for label in all_labels - set(labels):
+                    self.assertNotContains(response, f'<span class="progress-label">{label}</span>')
+                self.assertContains(response, 'class="progress-step is-complete"', count=complete_steps)
+                self.assertContains(response, 'class="progress-step is-cancelled"', count=stopped_steps)
