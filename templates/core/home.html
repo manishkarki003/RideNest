@@ -167,11 +167,6 @@ RideNest.{% endblock %}
             {% endwith %}
 
             <span class="availability available">Available</span>
-
-            <button type="button" class="vehicle-fav-btn" aria-label="Save {{ vehicle.name }} to favourites"
-              data-favourite-btn>
-              <i class="bi bi-heart" aria-hidden="true"></i>
-            </button>
           </div>
 
           <div class="vehicle-card-body">
@@ -545,16 +540,6 @@ RideNest.{% endblock %}
 
       counters.forEach(function (el) { counterObserver.observe(el); });
     }
-
-    // ---- Favourite button (visual toggle only, not persisted) ----
-    document.querySelectorAll("[data-favourite-btn]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var icon = btn.querySelector("i");
-        var active = btn.classList.toggle("is-active");
-        icon.classList.toggle("bi-heart", !active);
-        icon.classList.toggle("bi-heart-fill", active);
-      });
-    });
   });
 </script>
 {% endblock %}
