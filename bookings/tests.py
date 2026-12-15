@@ -3,7 +3,9 @@ from decimal import Decimal
 from uuid import UUID
 
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -136,3 +138,86 @@ class BookingWorkflowTests(BookingTestCase):
         self.client.post(reverse("bookings:booking_detail", kwargs={"booking_reference": booking.booking_reference}), {"action": "reject", "owner_notes": "Unavailable for those dates"})
         booking.refresh_from_db()
         self.assertEqual(booking.booking_status, Booking.Status.REJECTED)
+
+
+class BookingPageTemplateTests(BookingTestCase):
+    """Booking history and booking detail templates."""
+
+    STATUSES = ["pending", "confirmed", "completed", "cancelled", "rejected"]
+
+    def make_booking(self, status, offset=2, vehicle=None):
+        booking = Booking(
+            vehicle=vehicle or self.vehicle,
+            renter=self.renter,
+            pickup_date=timezone.localdate() + timedelta(days=offset),
+            return_date=timezone.localdate() + timedelta(days=offset + 2),
+            booking_status=status,
+        )
+        booking.save()
+        return booking
+
+    def detail_url(self, booking):
+        return reverse("bookings:booking_detail", kwargs={"booking_reference": booking.booking_reference})
+
+    def get_history(self):
+        self.client.force_login(self.renter)
+        return self.client.get(reverse("bookings:history"))
+
+    def test_history_cards_tabs_and_stats_use_booking_status(self):
+        for index, status in enumerate(self.STATUSES):
+            self.make_booking(status, offset=2 + index * 5)
+        response = self.get_history()
+        for status in self.STATUSES:
+            self.assertContains(response, f'data-status="{status}"', count=1)
+            self.assertContains(response, f'data-filter="{status}"', count=1)
+        self.assertNotContains(response, 'data-filter="upcoming"')
+        self.assertNotContains(response, 'data-filter="current"')
+        for label in ("Pending", "Confirmed", "Completed", "Cancelled"):
+            self.assertContains(response, f'<span class="stat-label">{label}</span>', count=1)
+        self.assertNotContains(response, '<span class="stat-label">Upcoming</span>')
+        self.assertNotContains(response, '<span class="stat-label">Current</span>')
+        self.assertEqual(response.context["stats"], {"upcoming": 1, "current": 1, "completed": 1, "cancelled": 1})
+
+    def test_history_shows_owner_full_name_and_short_reference(self):
+        self.owner.full_name = "Sita Sharma"
+        self.owner.save()
+        booking = self.make_booking("pending")
+        response = self.get_history()
+        self.assertContains(response, "Sita Sharma")
+        self.assertContains(response, f"Reference {booking.short_reference}")
+        self.assertNotContains(response, f"Reference {booking.booking_reference}")
+
+    def test_history_timeline_steps_for_each_status(self):
+        # status: (timeline labels, completed steps, completed tracks, stopped steps)
+        expected = {
+            "pending": (["Requested", "Confirmed", "Completed"], 1, 0, 0),
+            "confirmed": (["Requested", "Confirmed", "Completed"], 2, 1, 0),
+            "completed": (["Requested", "Confirmed", "Completed"], 3, 2, 0),
+            "cancelled": (["Requested", "Cancelled"], 1, 0, 1),
+            "rejected": (["Requested", "Rejected"], 1, 0, 1),
+        }
+        all_labels = {"Requested", "Confirmed", "Completed", "Cancelled", "Rejected"}
+        for status, (labels, complete_steps, complete_tracks, stopped_steps) in expected.items():
+            with self.subTest(status=status):
+                Booking.objects.all().delete()
+                self.make_booking(status)
+                response = self.get_history()
+                for label in labels:
+                    self.assertContains(response, f'<span class="timeline-label">{label}</span>', count=1)
+                for label in all_labels - set(labels):
+                    self.assertNotContains(response, f'<span class="timeline-label">{label}</span>')
+                self.assertContains(response, 'class="timeline-step is-complete"', count=complete_steps)
+                self.assertContains(response, 'class="timeline-track is-complete"', count=complete_tracks)
+                self.assertContains(response, 'class="timeline-step is-cancelled"', count=stopped_steps)
+
+    def test_history_query_count_does_not_grow_with_bookings(self):
+        self.make_booking("pending")
+        self.client.force_login(self.renter)
+        with CaptureQueriesContext(connection) as one_booking:
+            self.client.get(reverse("bookings:history"))
+        for index in range(3):
+            vehicle = self.create_vehicle(name=f"Extra SUV {index}", registration_number=f"BA 9 PA 20{index}")
+            self.make_booking("completed", offset=10 + index * 5, vehicle=vehicle)
+        with CaptureQueriesContext(connection) as four_bookings:
+            self.client.get(reverse("bookings:history"))
+        self.assertEqual(len(one_booking), len(four_bookings))

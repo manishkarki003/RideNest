@@ -24,12 +24,12 @@
         <div class="stat-card" role="listitem">
             <span class="stat-icon" aria-hidden="true"><i class="bi bi-calendar-event"></i></span>
             <span class="stat-count">{{ stats.upcoming }}</span>
-            <span class="stat-label">Upcoming</span>
+            <span class="stat-label">Pending</span>
         </div>
         <div class="stat-card" role="listitem">
             <span class="stat-icon" aria-hidden="true"><i class="bi bi-car-front"></i></span>
             <span class="stat-count">{{ stats.current }}</span>
-            <span class="stat-label">Current</span>
+            <span class="stat-label">Confirmed</span>
         </div>
         <div class="stat-card" role="listitem">
             <span class="stat-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></span>
@@ -48,15 +48,16 @@
 
     <div class="filter-tabs" role="tablist" aria-label="Filter bookings">
         <button type="button" class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">All</button>
-        <button type="button" class="filter-tab" data-filter="upcoming" role="tab" aria-selected="false">Upcoming</button>
-        <button type="button" class="filter-tab" data-filter="current" role="tab" aria-selected="false">Current</button>
+        <button type="button" class="filter-tab" data-filter="pending" role="tab" aria-selected="false">Pending</button>
+        <button type="button" class="filter-tab" data-filter="confirmed" role="tab" aria-selected="false">Confirmed</button>
         <button type="button" class="filter-tab" data-filter="completed" role="tab" aria-selected="false">Completed</button>
         <button type="button" class="filter-tab" data-filter="cancelled" role="tab" aria-selected="false">Cancelled</button>
+        <button type="button" class="filter-tab" data-filter="rejected" role="tab" aria-selected="false">Rejected</button>
     </div>
 
     <div class="booking-list" id="bookingList">
         {% for booking in bookings %}
-        <article class="booking-card" data-status="{{ booking.display_status }}" style="animation-delay: {{ forloop.counter0|add:0 }}0ms">
+        <article class="booking-card" data-status="{{ booking.booking_status }}" style="animation-delay: {{ forloop.counter0|add:0 }}0ms">
 
             <div class="booking-card-media">
                 <div class="booking-card-image-wrap">
@@ -75,7 +76,7 @@
                 <h2 class="booking-card-title">
                     <a href="{% url 'bookings:booking_detail' booking.booking_reference %}">{{ booking.vehicle.name }}</a>
                 </h2>
-                <p class="booking-card-ref">Reference {{ booking.booking_reference }}</p>
+                <p class="booking-card-ref">Reference {{ booking.short_reference }}</p>
 
                 <dl class="booking-card-meta">
                     <div class="meta-item">
@@ -90,28 +91,36 @@
                         <dt><i class="bi bi-hourglass-split"></i> Duration</dt>
                         <dd>{{ booking.total_days }} days</dd>
                     </div>
-                    {% if booking.vehicle.owner %}
+                    {% if booking.owner %}
                     <div class="meta-item">
                         <dt><i class="bi bi-person"></i> Owner</dt>
-                        <dd>{{ booking.vehicle.owner.get_full_name|default:booking.vehicle.owner.username }}</dd>
+                        <dd>{{ booking.owner.full_name|default:booking.owner.username }}</dd>
                     </div>
                     {% endif %}
                 </dl>
 
-                <div class="booking-timeline booking-timeline-{{ booking.booking_status }}" aria-hidden="true">
-                    <div class="timeline-step {% if booking.booking_status != 'cancelled' %}is-complete{% endif %}">
+                {% with s=booking.booking_status %}
+                <div class="booking-timeline booking-timeline-{{ s }}" aria-hidden="true">
+                    <div class="timeline-step is-complete">
                         <span class="timeline-dot"></span><span class="timeline-label">Requested</span>
                     </div>
+                    {% if s == 'cancelled' or s == 'rejected' %}
                     <div class="timeline-track"></div>
-                    <div class="timeline-step {% if booking.booking_status == 'confirmed' or booking.booking_status == 'completed' %}is-complete{% endif %}">
+                    <div class="timeline-step is-cancelled">
+                        <span class="timeline-dot"></span><span class="timeline-label">{{ booking.get_booking_status_display }}</span>
+                    </div>
+                    {% else %}
+                    <div class="timeline-track{% if s != 'pending' %} is-complete{% endif %}"></div>
+                    <div class="timeline-step{% if s != 'pending' %} is-complete{% endif %}">
                         <span class="timeline-dot"></span><span class="timeline-label">Confirmed</span>
                     </div>
-                    <div class="timeline-track"></div>
-                    <div class="timeline-step {% if booking.booking_status == 'completed' %}is-complete{% endif %} {% if booking.booking_status == 'cancelled' %}is-cancelled{% endif %}">
-                        <span class="timeline-dot"></span>
-                        <span class="timeline-label">{% if booking.booking_status == 'cancelled' %}Cancelled{% else %}Completed{% endif %}</span>
+                    <div class="timeline-track{% if s == 'completed' %} is-complete{% endif %}"></div>
+                    <div class="timeline-step{% if s == 'completed' %} is-complete{% endif %}">
+                        <span class="timeline-dot"></span><span class="timeline-label">Completed</span>
                     </div>
+                    {% endif %}
                 </div>
+                {% endwith %}
             </div>
 
             <div class="booking-card-side">
