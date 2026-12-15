@@ -224,3 +224,18 @@ class MarketplaceTests(VehicleTestCase):
         self.assertContains(response, "canonical")
         draft = self.create_vehicle(name="Private Draft", registration_number="BA 7 PA 1004")
         self.assertEqual(self.client.get(reverse("vehicles:public_detail", kwargs={"slug": draft.slug})).status_code, 404)
+
+    def test_cards_have_no_favourite_buttons_and_filters_have_no_availability(self):
+        current = self.create_public_vehicle(name="Toyota Corolla", registration_number="BA 7 PA 2001", brand="Toyota")
+        self.create_public_vehicle(name="Toyota Yaris", registration_number="BA 7 PA 2002", brand="Toyota")
+        marketplace = self.client.get(reverse("vehicles:marketplace"))
+        detail = self.client.get(reverse("vehicles:public_detail", kwargs={"slug": current.slug}))
+        self.assertContains(marketplace, "market-card")
+        self.assertContains(detail, "Toyota Yaris")
+        for response in (marketplace, detail):
+            self.assertNotContains(response, "favorite-btn")
+            self.assertNotContains(response, "bi-heart")
+        self.assertNotContains(marketplace, 'name="availability"')
+        for name in ("vehicle_type", "fuel_type", "transmission", "brand", "seats",
+                     "min_price", "max_price", "min_year", "max_year", "sort"):
+            self.assertContains(marketplace, f'name="{name}"')

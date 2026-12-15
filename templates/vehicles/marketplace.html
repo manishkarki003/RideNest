@@ -176,18 +176,6 @@ Browse approved, available vehicles for rent on RideNest.
                 </div>
 
                 <label>
-                    Availability
-                    <select name="availability">
-                        <option value="">All available</option>
-                        {% for value, label in availability_options %}
-                        <option value="{{ value }}" {% if request.GET.availability == value %}selected{% endif %}>
-                            {{ label }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </label>
-
-                <label>
                     Sort by
                     <select name="sort">
                         <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>
