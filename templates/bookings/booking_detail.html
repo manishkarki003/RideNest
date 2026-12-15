@@ -246,7 +246,12 @@
             </div>
 
             <div class="summary-actions">
+                {% if is_renter and booking.booking_status == 'completed' and not booking.review %}
+                <a class="btn-action btn-action-primary" href="{% url 'reviews:create_review' booking.booking_reference %}"><i class="bi bi-star" aria-hidden="true"></i> Leave a review</a>
+                {% endif %}
+                {% if booking.vehicle.is_active and booking.vehicle.approval_status == 'approved' and booking.vehicle.availability_status == 'available' %}
                 <a class="btn-action btn-action-primary" href="{% url 'vehicles:public_detail' booking.vehicle.slug %}"><i class="bi bi-eye"></i> View Vehicle</a>
+                {% endif %}
                 <button class="btn-action btn-action-ghost" type="button" disabled title="Coming soon"><i class="bi bi-chat-dots"></i> Message Owner</button>
             </div>
         </aside>

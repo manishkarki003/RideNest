@@ -9,6 +9,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
+from reviews.models import Review
 from vehicles.models import Vehicle
 from .models import Booking
 
@@ -221,3 +222,50 @@ class BookingPageTemplateTests(BookingTestCase):
         with CaptureQueriesContext(connection) as four_bookings:
             self.client.get(reverse("bookings:history"))
         self.assertEqual(len(one_booking), len(four_bookings))
+
+    def test_review_link_only_for_renters_completed_unreviewed_booking(self):
+        completed = self.make_booking("completed", offset=-10)
+        review_url = reverse("reviews:create_review", kwargs={"booking_reference": completed.booking_reference})
+        self.client.force_login(self.renter)
+        self.assertContains(self.client.get(self.detail_url(completed)), review_url, count=1)
+        self.client.force_login(self.owner)
+        self.assertNotContains(self.client.get(self.detail_url(completed)), review_url)
+        pending = self.make_booking("pending", offset=20)
+        self.client.force_login(self.renter)
+        pending_review_url = reverse("reviews:create_review", kwargs={"booking_reference": pending.booking_reference})
+        self.assertNotContains(self.client.get(self.detail_url(pending)), pending_review_url)
+        Review.objects.create(booking=completed, rating=4)
+        self.assertNotContains(self.client.get(self.detail_url(completed)), review_url)
+
+    def test_review_link_leads_to_working_review_flow(self):
+        completed = self.make_booking("completed", offset=-10)
+        review_url = reverse("reviews:create_review", kwargs={"booking_reference": completed.booking_reference})
+        self.client.force_login(self.renter)
+        self.assertContains(self.client.get(self.detail_url(completed)), review_url)
+        response = self.client.post(review_url, {"rating": "5", "comment": "Smooth pickup."})
+        self.assertRedirects(response, self.detail_url(completed))
+        self.assertEqual(Review.objects.filter(booking=completed).count(), 1)
+        self.assertNotContains(self.client.get(self.detail_url(completed)), review_url)
+
+    def test_view_vehicle_link_only_when_vehicle_is_publicly_visible(self):
+        booking = self.make_booking("confirmed")
+        public_url = reverse("vehicles:public_detail", kwargs={"slug": self.vehicle.slug})
+        link = f'href="{public_url}"'
+        self.client.force_login(self.renter)
+        self.assertContains(self.client.get(self.detail_url(booking)), link, count=1)
+        self.assertEqual(self.client.get(public_url).status_code, 200)
+        hidden_states = (
+            {"availability_status": Vehicle.AvailabilityStatus.RESERVED},
+            {"is_active": False},
+            {"approval_status": Vehicle.ApprovalStatus.PENDING},
+        )
+        for changes in hidden_states:
+            with self.subTest(**{key: str(value) for key, value in changes.items()}):
+                Vehicle.objects.filter(pk=self.vehicle.pk).update(**changes)
+                self.assertNotContains(self.client.get(self.detail_url(booking)), link)
+                self.assertEqual(self.client.get(public_url).status_code, 404)
+                Vehicle.objects.filter(pk=self.vehicle.pk).update(
+                    availability_status=Vehicle.AvailabilityStatus.AVAILABLE,
+                    is_active=True,
+                    approval_status=Vehicle.ApprovalStatus.APPROVED,
+                )
