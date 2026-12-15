@@ -28,6 +28,17 @@ class VehicleForm(forms.ModelForm):
         return registration_number
 
 
+class VehicleImageForm(forms.ModelForm):
+    class Meta:
+        model = VehicleImage
+        fields = ("image", "is_primary")
+
+    def validate_constraints(self) -> None:
+        # The formset allows only one primary image, and VehicleImage.save()
+        # unsets the previous one. The database constraint still applies.
+        pass
+
+
 class BaseVehicleImageFormSet(BaseInlineFormSet):
     def clean(self) -> None:
         super().clean()
@@ -44,7 +55,7 @@ class BaseVehicleImageFormSet(BaseInlineFormSet):
 VehicleImageFormSet = inlineformset_factory(
     Vehicle,
     VehicleImage,
-    fields=("image", "is_primary"),
+    form=VehicleImageForm,
     formset=BaseVehicleImageFormSet,
     extra=3,
     can_delete=True,

@@ -13,6 +13,7 @@
             <h2>Vehicle images</h2>
             <p>Add up to three images now. You can choose one primary image.</p>{{ image_formset.management_form }}
             {{ image_formset.non_form_errors }}{% for image_form in image_formset %}<div class="image-row">{{ image_form.id }}
+                {{ image_form.non_field_errors }}
                 <p>{{ image_form.image.label_tag }}{{ image_form.image }}{{ image_form.image.errors }}</p>
                 <p>{{ image_form.is_primary }} {{ image_form.is_primary.label_tag }}</p>{% if image_form.instance.pk %}
                 <p>{{ image_form.DELETE }} Remove image</p>{% endif %}

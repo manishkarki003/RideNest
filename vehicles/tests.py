@@ -4,6 +4,7 @@ from PIL import Image
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
@@ -239,3 +240,65 @@ class MarketplaceTests(VehicleTestCase):
         for name in ("vehicle_type", "fuel_type", "transmission", "brand", "seats",
                      "min_price", "max_price", "min_year", "max_year", "sort"):
             self.assertContains(marketplace, f'name="{name}"')
+
+
+class VehicleImagePrimaryTests(VehicleTestCase):
+    def setUp(self):
+        super().setUp()
+        self.vehicle = self.create_vehicle()
+        self.first = VehicleImage.objects.create(vehicle=self.vehicle, image=image_upload("first.png"), is_primary=True)
+        self.second = VehicleImage.objects.create(vehicle=self.vehicle, image=image_upload("second.png"))
+        self.client.force_login(self.owner)
+
+    def edit(self, first=None, second=None, new=None):
+        """Post the edit form. first/second/new are dicts with optional 'primary' and 'delete' flags."""
+        data = self.vehicle_data()
+        data.update({"images-TOTAL_FORMS": "5", "images-INITIAL_FORMS": "2", "images-MIN_NUM_FORMS": "0", "images-MAX_NUM_FORMS": "1000"})
+        for index, (image, options) in enumerate(((self.first, first or {}), (self.second, second or {}))):
+            data[f"images-{index}-id"] = str(image.pk)
+            if options.get("primary"):
+                data[f"images-{index}-is_primary"] = "on"
+            if options.get("delete"):
+                data[f"images-{index}-DELETE"] = "on"
+        if new is not None:
+            data["images-2-image"] = image_upload("new.png")
+            if new.get("primary"):
+                data["images-2-is_primary"] = "on"
+        return self.client.post(reverse("vehicles:edit", kwargs={"slug": self.vehicle.slug}), data)
+
+    def detail_url(self):
+        return reverse("vehicles:detail", kwargs={"slug": self.vehicle.slug})
+
+    def primary_ids(self):
+        return list(self.vehicle.images.filter(is_primary=True).values_list("pk", flat=True))
+
+    def test_swap_primary_between_two_saved_images(self):
+        self.assertRedirects(self.edit(second={"primary": True}), self.detail_url())
+        self.assertEqual(self.primary_ids(), [self.second.pk])
+        self.assertEqual(self.vehicle.images.count(), 2)
+
+    def test_delete_primary_and_choose_another(self):
+        self.assertRedirects(self.edit(first={"delete": True}, second={"primary": True}), self.detail_url())
+        self.assertFalse(VehicleImage.objects.filter(pk=self.first.pk).exists())
+        self.assertEqual(self.primary_ids(), [self.second.pk])
+
+    def test_upload_new_image_as_primary(self):
+        self.assertRedirects(self.edit(new={"primary": True}), self.detail_url())
+        new_image = self.vehicle.images.exclude(pk__in=[self.first.pk, self.second.pk]).get()
+        self.assertEqual(self.primary_ids(), [new_image.pk])
+        self.assertEqual(self.vehicle.images.count(), 3)
+
+    def test_two_primaries_are_rejected_with_message(self):
+        response = self.edit(first={"primary": True}, second={"primary": True})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Choose only one primary image.")
+        self.assertEqual(self.primary_ids(), [self.first.pk])
+
+    def test_save_with_no_image_changes(self):
+        self.assertRedirects(self.edit(first={"primary": True}), self.detail_url())
+        self.assertEqual(self.primary_ids(), [self.first.pk])
+        self.assertEqual(self.vehicle.images.count(), 2)
+
+    def test_database_constraint_still_applies(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            VehicleImage.objects.filter(pk=self.second.pk).update(is_primary=True)
