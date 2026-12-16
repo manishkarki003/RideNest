@@ -1,64 +1,34 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}RideNest | Rent cars and bikes across Nepal{% endblock %}
-{% block meta_description %}Find verified cars, SUVs, vans, motorcycles, and scooters for rent across Nepal with
-RideNest.{% endblock %}
+{% block title %}RideNest | Rent cars and bikes in Nepal{% endblock %}
+{% block meta_description %}Rent cars, SUVs, vans, motorcycles and scooters from local owners in Nepal. Compare daily rates, send a request and drive once the owner confirms.{% endblock %}
 {% block extra_css %}
+<link rel="preload" as="image" href="{% static 'images/home/hero-car-1200.webp' %}"
+  imagesrcset="{% static 'images/home/hero-car-800.webp' %} 800w, {% static 'images/home/hero-car-1200.webp' %} 1200w"
+  imagesizes="(max-width: 991.98px) calc(100vw - 28px), 600px" fetchpriority="high">
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
 {% endblock %}
 {% block content %}
 
-<section class="hero-section">
-  <div class="hero-media" style="background-image: url('{% static "images/hero/ridenest.png" %}');" role="img"
-    aria-label="Car and motorcycle on a mountain road in Nepal, available to rent through RideNest"></div>
-  <div class="hero-overlay" aria-hidden="true"></div>
-
-  <div class="container">
-    <div class="hero-content reveal-el">
-      <p class="hero-badge"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Nepal's trusted vehicle rental
-        platform</p>
-      <h1 class="hero-title">Rent cars and bikes <span>across Nepal.</span></h1>
-      <p class="hero-description">Find the right ride for city escapes, mountain adventures, and everything in
-        between.</p>
-      <div class="hero-buttons">
-        <a href="{% url 'vehicles:marketplace' %}" class="btn btn-primary btn-lg">Browse vehicles <i
-            class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        <a href="{% url 'accounts:register_host' %}" class="btn btn-outline-primary btn-lg">Become a host</a>
-      </div>
-
-      <dl class="hero-stats" aria-label="RideNest highlights">
-        <div>
-          <dt data-count-to="30" data-count-suffix="+">30+</dt>
-          <dd>Vehicles</dd>
-        </div>
-        <div>
-          <dt data-count-to="20" data-count-suffix="+">20+</dt>
-          <dd>Verified owners</dd>
-        </div>
-        <div>
-          <dt data-count-to="{{ average_rating|default:'5.0' }}" data-count-decimal="1">{{ average_rating|default:"5.0" }}</dt>
-          <dd>Average rating</dd>
-        </div>
-        <div>
-          <dt data-count-to="100" data-count-suffix="%">100%</dt>
-          <dd>Secure booking</dd>
-        </div>
-      </dl>
+<section class="home-hero" aria-labelledby="home-hero-title">
+  <div class="container home-hero__inner">
+    <div class="home-hero__text">
+      <p class="home-hero__badge">Cars, bikes and vans from local owners</p>
+      <h1 id="home-hero-title" class="home-hero__title">Find your ride in Nepal.</h1>
+      <p class="home-hero__lead">Compare daily rates, send a request and drive once the owner confirms.</p>
     </div>
-  </div>
-</section>
-
-<section class="search-wrapper" aria-labelledby="quick-search-title">
-  <div class="container">
-    <form class="search-card reveal-el" action="{% url 'vehicles:search' %}" method="get">
-      <div class="search-card-heading">
-        <h2 id="quick-search-title">Find your next ride</h2>
-        <p>Search approved vehicles available today.</p>
-      </div>
-      <div class="row g-3 align-items-end">
-        <div class="col-md-5">
-          <label class="form-label" for="home-search-location">Pickup city</label>
-          <select class="form-select" id="home-search-location" name="q">
+    <div class="home-hero__panel">
+      <img src="{% static 'images/home/hero-car-1200.webp' %}"
+        srcset="{% static 'images/home/hero-car-800.webp' %} 800w, {% static 'images/home/hero-car-1200.webp' %} 1200w"
+        sizes="(max-width: 991.98px) calc(100vw - 28px), 600px" width="1200" height="1200"
+        alt="A white SUV and a motorcycle parked above a lake with snow-capped mountains behind"
+        fetchpriority="high" decoding="async">
+    </div>
+    <div class="home-hero__search">
+      <form class="home-search" action="{% url 'vehicles:search' %}" method="get" role="search" aria-label="Search vehicles">
+        <div class="home-search__field">
+          <label for="home-search-location">Pickup city</label>
+          <select id="home-search-location" name="q">
             <option value="">Anywhere in Nepal</option>
             <option value="Kathmandu">Kathmandu</option>
             <option value="Pokhara">Pokhara</option>
@@ -67,9 +37,9 @@ RideNest.{% endblock %}
             <option value="Dharan">Dharan</option>
           </select>
         </div>
-        <div class="col-md-4">
-          <label class="form-label" for="home-search-type">Vehicle type</label>
-          <select class="form-select" id="home-search-type" name="vehicle_type">
+        <div class="home-search__field">
+          <label for="home-search-type">Vehicle type</label>
+          <select id="home-search-type" name="vehicle_type">
             <option value="">Any vehicle type</option>
             <option value="car">Car</option>
             <option value="suv">SUV</option>
@@ -79,467 +49,270 @@ RideNest.{% endblock %}
             <option value="scooter">Scooter</option>
           </select>
         </div>
-        <div class="col-md-3 d-grid">
-          <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search
-            vehicles</button>
-        </div>
-      </div>
-    </form>
-  </div>
-</section>
-
-<section class="home-section reveal-el" aria-labelledby="categories-title">
-  <div class="container">
-    <div class="section-header">
-      <p class="section-kicker">Categories</p>
-      <h2 id="categories-title">Choose your ride</h2>
-      <p>Find the perfect vehicle for every journey.</p>
-    </div>
-    <div class="row g-4 justify-content-center">
-      <div class="col-sm-6 col-lg-4">
-        <a class="category-card" href="{% url 'vehicles:search' %}?vehicle_type=suv">
-          <i class="bi bi-car-front-fill" aria-hidden="true"></i>
-          <h3>SUV</h3>
-          <p>Comfortable family and adventure vehicles.</p>
-          <span>Explore SUVs <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-4">
-        <a class="category-card" href="{% url 'vehicles:search' %}?vehicle_type=car">
-          <i class="bi bi-car-front" aria-hidden="true"></i>
-          <h3>Cars</h3>
-          <p>Easy city travel and business trips.</p>
-          <span>Explore cars <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-4">
-        <a class="category-card" href="{% url 'vehicles:search' %}?vehicle_type=van">
-          <i class="bi bi-truck-front-fill" aria-hidden="true"></i>
-          <h3>Vans</h3>
-          <p>More room for groups and luggage.</p>
-          <span>Explore vans <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-4">
-        <a class="category-card" href="{% url 'vehicles:search' %}?vehicle_type=pickup">
-          <i class="bi bi-truck" aria-hidden="true"></i>
-          <h3>Pickups</h3>
-          <p>Capable vehicles for work and rough roads.</p>
-          <span>Explore pickups <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-4">
-        <a class="category-card" href="{% url 'vehicles:search' %}?vehicle_type=motorcycle">
-          <i class="bi bi-bicycle" aria-hidden="true"></i>
-          <h3>Motorcycles</h3>
-          <p>Freedom to explore every corner of Nepal.</p>
-          <span>Explore motorcycles <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </a>
-      </div>
+        <button class="btn btn-primary home-search__submit" type="submit">
+          <i class="bi bi-search" aria-hidden="true"></i> Search vehicles
+        </button>
+      </form>
+      {% if review_count >= 3 %}
+      <p class="home-hero__rating"><i class="bi bi-star-fill" aria-hidden="true"></i>
+        {{ average_rating|floatformat:1 }} average rating from {{ review_count }} reviews</p>
+      {% endif %}
     </div>
   </div>
 </section>
 
-<!-- ============ FEATURED VEHICLES ============
-     Assumes a `featured_vehicles` queryset is passed from the view.
-     Uses confirmed Vehicle model fields. average_rating is optional.
--->
-<section class="home-section home-section-muted reveal-el" aria-labelledby="featured-title">
+{% if featured_vehicles %}
+<section class="home-section" aria-labelledby="featured-title">
   <div class="container">
-    <div class="section-header">
-      <p class="section-kicker">Featured vehicles</p>
-      <h2 id="featured-title">Ready for your next trip</h2>
-      <p>Browse verified vehicles from local owners across Nepal.</p>
+    <div class="home-section__head">
+      <div>
+        <p class="home-kicker">Featured vehicles</p>
+        <h2 id="featured-title" class="home-section__title">Recently added</h2>
+      </div>
+      <a class="home-link" href="{% url 'vehicles:marketplace' %}">See all vehicles <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
 
-    {% if featured_vehicles %}
-    <div class="row g-4">
+    {# The count class lets home.css avoid part-empty rows: see FEATURED VEHICLES there. #}
+    <ul class="home-vehicles home-vehicles--count-{{ featured_vehicles|length }}" role="list">
       {% for vehicle in featured_vehicles %}
-      <div class="col-md-6 col-lg-4">
-        <article class="vehicle-card">
-          <div class="vehicle-card-image">
-            {% with vehicle.images.first as vehicle_image %}
-            {% if vehicle_image %}
-            <img src="{{ vehicle_image.image.url }}" alt="{{ vehicle.name }}">
+      <li class="home-vehicle">
+        <article class="home-vehicle__card">
+          <div class="home-vehicle__media">
+            {% with image=vehicle.primary_image %}
+            {% if image %}
+            <img src="{{ image.image.url }}" alt="{{ vehicle.name }}" width="480" height="360" loading="lazy" decoding="async">
             {% else %}
-            <div class="vehicle-card-noimage">No image available</div>
+            <div class="home-vehicle__noimage"><i class="bi bi-image" aria-hidden="true"></i><span>No photo yet</span></div>
             {% endif %}
             {% endwith %}
-
-            <span class="availability available">Available</span>
           </div>
-
-          <div class="vehicle-card-body">
-            <div class="vehicle-card-top">
-              <h3>{{ vehicle.name }}</h3>
+          <div class="home-vehicle__body">
+            <div class="home-vehicle__top">
+              <h3 class="home-vehicle__name">{{ vehicle.name }}</h3>
               {% if vehicle.average_rating %}
-              <span class="vehicle-rating">
-                <i class="bi bi-star-fill" aria-hidden="true"></i>
-                {{ vehicle.average_rating }}
-              </span>
+              <p class="home-vehicle__rating"><i class="bi bi-star-fill" aria-hidden="true"></i>
+                {{ vehicle.average_rating|floatformat:1 }}<span class="visually-hidden"> out of 5</span></p>
               {% endif %}
             </div>
-
-            <p class="vehicle-location">
-              <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
-              {{ vehicle.pickup_address }}
-            </p>
-
-            <div class="vehicle-specs">
-              <span><i class="bi bi-fuel-pump-fill" aria-hidden="true"></i> {{ vehicle.get_fuel_type_display }}</span>
-              <span><i class="bi bi-gear-fill" aria-hidden="true"></i> {{ vehicle.get_transmission_display }}</span>
-              <span><i class="bi bi-people-fill" aria-hidden="true"></i> {{ vehicle.seats }} seats</span>
-            </div>
-
-            <div class="vehicle-card-footer">
-              <p class="vehicle-price">
-                Rs. {{ vehicle.rental_price_per_day }}
-                <small>/ day</small>
-              </p>
-              <a href="{{ vehicle.get_absolute_url }}" class="btn btn-primary">Book now</a>
+            <p class="home-vehicle__location"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ vehicle.pickup_address }}</p>
+            <ul class="home-vehicle__specs" role="list">
+              <li>{{ vehicle.get_vehicle_type_display }}</li>
+              <li>{{ vehicle.seats }} seat{{ vehicle.seats|pluralize }}</li>
+              <li>{{ vehicle.get_transmission_display }}</li>
+            </ul>
+            <div class="home-vehicle__foot">
+              <p class="home-vehicle__price"><strong>Rs. {{ vehicle.rental_price_per_day|floatformat:"-2g" }}</strong> <span>/ day</span></p>
+              <a class="btn btn-outline home-vehicle__cta" href="{% url 'vehicles:public_detail' vehicle.slug %}">View details<span class="visually-hidden">: {{ vehicle.name }}</span></a>
             </div>
           </div>
         </article>
-      </div>
+      </li>
       {% endfor %}
+      <li class="home-vehicle home-vehicle--more">
+        <a class="home-vehicle__more" href="{% url 'vehicles:marketplace' %}">
+          <i class="bi bi-grid" aria-hidden="true"></i>
+          <span>See all vehicles</span>
+        </a>
+      </li>
+    </ul>
+    {% if featured_vehicles|length > 1 %}<p class="home-swipe-hint" aria-hidden="true">Swipe to see more <i class="bi bi-arrow-right"></i></p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section class="home-section home-section--alt" aria-labelledby="categories-title">
+  <div class="container">
+    <div class="home-section__head">
+      <div>
+        <p class="home-kicker">Categories</p>
+        <h2 id="categories-title" class="home-section__title">Browse by vehicle type</h2>
+      </div>
     </div>
-    {% else %}
-    <p class="text-center text-muted">No featured vehicles available right now.</p>
+    <ul class="home-categories" role="list">
+      <li><a class="home-category" href="{% url 'vehicles:search' %}?vehicle_type=car"><i class="bi bi-car-front" aria-hidden="true"></i><span class="home-category__name">Cars</span><span class="home-category__hint">City trips and errands</span></a></li>
+      <li><a class="home-category" href="{% url 'vehicles:search' %}?vehicle_type=suv"><i class="bi bi-car-front-fill" aria-hidden="true"></i><span class="home-category__name">SUVs</span><span class="home-category__hint">Family trips and hill roads</span></a></li>
+      <li><a class="home-category" href="{% url 'vehicles:search' %}?vehicle_type=van"><i class="bi bi-truck-front" aria-hidden="true"></i><span class="home-category__name">Vans</span><span class="home-category__hint">Room for groups and luggage</span></a></li>
+      <li><a class="home-category" href="{% url 'vehicles:search' %}?vehicle_type=pickup"><i class="bi bi-truck" aria-hidden="true"></i><span class="home-category__name">Pickups</span><span class="home-category__hint">Cargo and rough roads</span></a></li>
+      <li>
+        <a class="home-category" href="{% url 'vehicles:search' %}?vehicle_type=motorcycle">
+          <span class="home-category__icon" aria-hidden="true">
+            {# Original motorcycle icon: 16-unit grid and 1-unit stroke, like Bootstrap Icons. #}
+            <svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1"
+              stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <circle cx="3.5" cy="11.5" r="2.5" />
+              <circle cx="12.5" cy="11.5" r="2.5" />
+              <path d="M6.25 7.75 7.25 6.25h2.5l.75 1.5z" fill="currentColor" />
+              <path d="M2.25 7.75h4" />
+              <rect x="6" y="9" width="3.5" height="2.5" rx=".5" />
+              <path d="M3.5 11.5 6 9.75" />
+              <path d="M12.5 11.5 10.5 5" />
+              <path d="M9.75 4.75h1.75" />
+              <path d="M9.5 9.5l1.25-2" />
+            </svg>
+          </span>
+          <span class="home-category__name">Motorcycles</span><span class="home-category__hint">Long rides and mountain roads</span>
+        </a>
+      </li>
+      <li><a class="home-category" href="{% url 'vehicles:search' %}?vehicle_type=scooter"><i class="bi bi-scooter" aria-hidden="true"></i><span class="home-category__name">Scooters</span><span class="home-category__hint">Quick trips around town</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="destinations-title">
+  <div class="container">
+    <div class="home-section__head">
+      <div>
+        <p class="home-kicker">Destinations</p>
+        <h2 id="destinations-title" class="home-section__title">Start your trip here</h2>
+      </div>
+    </div>
+    <ul class="home-destinations" role="list">
+      <li>
+        <a class="home-destination" href="{% url 'vehicles:search' %}?q=Pokhara">
+          <img src="{% static 'images/home/pokhara-800.webp' %}" alt="" width="800" height="450" loading="lazy" decoding="async">
+          <span class="home-destination__name">Pokhara</span>
+          <span class="home-destination__hint">Lake views and mountain roads</span>
+        </a>
+      </li>
+      <li>
+        <a class="home-destination" href="{% url 'vehicles:search' %}?q=Kathmandu">
+          <img src="{% static 'images/home/kathmandu-800.webp' %}" alt="" width="800" height="480" loading="lazy" decoding="async">
+          <span class="home-destination__name">Kathmandu</span>
+          <span class="home-destination__hint">City breaks and heritage routes</span>
+        </a>
+      </li>
+      <li>
+        <a class="home-destination" href="{% url 'vehicles:search' %}?q=Mustang">
+          <img src="{% static 'images/home/mustang-800.webp' %}" alt="" width="800" height="464" loading="lazy" decoding="async">
+          <span class="home-destination__name">Mustang</span>
+          <span class="home-destination__hint">For journeys beyond the ordinary</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-section home-section--alt" id="how-it-works" aria-labelledby="process-title">
+  <div class="container">
+    <div class="home-section__head">
+      <div>
+        <p class="home-kicker">How it works</p>
+        <h2 id="process-title" class="home-section__title">How RideNest works</h2>
+      </div>
+    </div>
+    <ol class="home-steps">
+      <li class="home-step">
+        <span class="home-step__num" aria-hidden="true">1</span>
+        <div>
+          <h3 class="home-step__title">Search</h3>
+          <p>Filter by city and vehicle type, then compare daily rates.</p>
+        </div>
+      </li>
+      <li class="home-step">
+        <span class="home-step__num" aria-hidden="true">2</span>
+        <div>
+          <h3 class="home-step__title">Request</h3>
+          <p>Choose your dates and send a request. The owner accepts or declines it.</p>
+        </div>
+      </li>
+      <li class="home-step">
+        <span class="home-step__num" aria-hidden="true">3</span>
+        <div>
+          <h3 class="home-step__title">Drive</h3>
+          <p>Once the owner confirms, collect the vehicle from the pickup address.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="why-title">
+  <div class="container">
+    <div class="home-section__head">
+      <div>
+        <p class="home-kicker">Why RideNest</p>
+        <h2 id="why-title" class="home-section__title">Rent with fewer surprises</h2>
+      </div>
+    </div>
+    <ul class="home-reasons" role="list">
+      <li class="home-reason">
+        <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+        <h3>Reviewed listings</h3>
+        <p>Every vehicle is checked by our team before it appears.</p>
+      </li>
+      <li class="home-reason">
+        <i class="bi bi-person-check" aria-hidden="true"></i>
+        <h3>Owner-confirmed bookings</h3>
+        <p>Nothing is final until the owner accepts your request.</p>
+      </li>
+      <li class="home-reason">
+        <i class="bi bi-receipt" aria-hidden="true"></i>
+        <h3>Clear pricing</h3>
+        <p>See the daily rate and security deposit before you request.</p>
+      </li>
+      <li class="home-reason">
+        <i class="bi bi-star" aria-hidden="true"></i>
+        <h3>Reviews from real rentals</h3>
+        <p>Only renters with a completed booking can review.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-section home-section--alt" aria-labelledby="before-title">
+  <div class="container">
+    <div class="home-section__head">
+      <div>
+        <p class="home-kicker">Before you book</p>
+        <h2 id="before-title" class="home-section__title">What you need to rent</h2>
+      </div>
+    </div>
+    <ul class="home-checklist" role="list">
+      <li>
+        <i class="bi bi-card-heading" aria-hidden="true"></i>
+        <div>
+          <h3>Driving licence</h3>
+          <p>You need a valid driving licence for the vehicle you book.</p>
+        </div>
+      </li>
+      <li>
+        <i class="bi bi-person-vcard" aria-hidden="true"></i>
+        <div>
+          <h3>Identity document</h3>
+          <p>You can add a citizenship card, passport or driving licence to your profile for our team to review.</p>
+        </div>
+      </li>
+      <li>
+        <i class="bi bi-wallet2" aria-hidden="true"></i>
+        <div>
+          <h3>Security deposit</h3>
+          <p>Each vehicle shows its security deposit next to the daily rate.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-cta" aria-label="Get started">
+  <div class="container home-cta__grid{% if user.is_authenticated and user.role != 'owner' %} home-cta__grid--single{% endif %}">
+    <div class="home-cta__choice">
+      <h2>Need a vehicle?</h2>
+      <p>Browse cars, bikes and vans by city and type.</p>
+      <a class="btn home-cta__btn home-cta__btn--solid" href="{% url 'vehicles:marketplace' %}">Browse vehicles <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    {% if not user.is_authenticated %}
+    <div class="home-cta__choice">
+      <h2>Own a vehicle?</h2>
+      <p>Create a host account and list your vehicle for our team to review.</p>
+      <a class="btn home-cta__btn home-cta__btn--outline" href="{% url 'accounts:register_host' %}">List your vehicle</a>
+    </div>
+    {% elif user.role == 'owner' %}
+    <div class="home-cta__choice">
+      <h2>Have another vehicle?</h2>
+      <p>Add it as a draft and submit it for review when it is ready.</p>
+      <a class="btn home-cta__btn home-cta__btn--outline" href="{% url 'vehicles:add' %}">List your vehicle</a>
+    </div>
     {% endif %}
   </div>
 </section>
-
-<section class="home-section reveal-el" aria-labelledby="destinations-title">
-  <div class="container">
-    <div class="section-header">
-      <p class="section-kicker">Explore Nepal</p>
-      <h2 id="destinations-title">Popular destinations</h2>
-      <p>Start your search in the places travellers return to most.</p>
-    </div>
-    <div class="row g-4">
-      <div class="col-md-4">
-        <a class="destination-card" href="{% url 'vehicles:search' %}?q=Pokhara">
-          <img src="{% static 'images/destinations/pokhara.webp' %}" alt="Phewa Lake and Annapurna Mountains in Pokhara"
-            loading="lazy" class="destination-image">
-          <div class="destination-overlay"></div>
-          <div class="destination-content">
-            <h3><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Pokhara</h3>
-            <p>Lake views and mountain roads</p>
-          </div>
-        </a>
-      </div>
-      <div class="col-md-4">
-        <a class="destination-card" href="{% url 'vehicles:search' %}?q=Kathmandu">
-          <img src="{% static 'images/destinations/kathmandu.webp' %}" alt="Kathmandu Durbar Square" loading="lazy"
-            class="destination-image">
-          <div class="destination-overlay"></div>
-          <div class="destination-content">
-            <h3><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Kathmandu</h3>
-            <p>City breaks and heritage routes</p>
-          </div>
-        </a>
-      </div>
-      <div class="col-md-4">
-        <a class="destination-card" href="{% url 'vehicles:search' %}?q=Mustang">
-          <img src="{% static 'images/destinations/mustang.webp' %}" alt="Upper Mustang landscape" loading="lazy"
-            class="destination-image">
-          <div class="destination-overlay"></div>
-          <div class="destination-content">
-            <h3><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Mustang</h3>
-            <p>For journeys beyond the ordinary</p>
-          </div>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="home-section home-section-muted reveal-el" id="trust-section" aria-labelledby="trust-title">
-  <div class="container">
-    <div class="section-header">
-      <p class="section-kicker">Why RideNest</p>
-      <h2 id="trust-title">Rent with confidence</h2>
-      <p>A simpler way to find dependable transport, wherever your trip takes you.</p>
-    </div>
-    <div class="row g-4">
-      <div class="col-sm-6 col-lg-3">
-        <article class="trust-card">
-          <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
-          <h3>Verified owners</h3>
-          <p>Community trust starts with accountable listings.</p>
-        </article>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <article class="trust-card">
-          <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
-          <h3>Secure payments</h3>
-          <p>Clear request and approval steps for every rental.</p>
-        </article>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <article class="trust-card">
-          <i class="bi bi-headset" aria-hidden="true"></i>
-          <h3>24/7 support</h3>
-          <p>Guidance when you need it, before your trip begins.</p>
-        </article>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <article class="trust-card">
-          <i class="bi bi-file-earmark-check-fill" aria-hidden="true"></i>
-          <h3>Insurance protection</h3>
-          <p>Peace of mind built into every booking.</p>
-        </article>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== RENTAL REQUIREMENTS ===================== -->
-<section class="home-section reveal-el" aria-labelledby="requirements-title">
-  <div class="container">
-    <div class="section-header">
-      <p class="section-kicker">Booking requirements</p>
-      <h2 id="requirements-title">Everything you need before you book</h2>
-      <p>Renting through RideNest is quick and secure. Make sure you have these essentials ready before your journey
-        begins.</p>
-    </div>
-
-    <div class="row g-4">
-      <div class="col-md-6 col-lg-3">
-        <div class="requirements-card">
-          <i class="bi bi-card-heading" aria-hidden="true"></i>
-          <h4>Valid driving licence</h4>
-          <p>A valid Nepali driving licence or an accepted International Driving Permit is required.</p>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="requirements-card">
-          <i class="bi bi-person-check-fill" aria-hidden="true"></i>
-          <h4>Minimum age</h4>
-          <p>Drivers must be at least <strong>21 years old</strong> for most vehicles. Premium vehicles may have
-            higher age requirements.</p>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="requirements-card">
-          <i class="bi bi-shield-check" aria-hidden="true"></i>
-          <h4>Identity verification</h4>
-          <p>Complete your RideNest profile verification to enjoy faster booking approvals and a trusted rental
-            experience.</p>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="requirements-card">
-          <i class="bi bi-wallet2" aria-hidden="true"></i>
-          <h4>Security deposit</h4>
-          <p>Selected vehicles require a refundable security deposit before pickup. The amount varies by vehicle.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="requirements-banner">
-      <div class="requirements-banner-text">
-        <h4><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Need help before booking?</h4>
-        <p>Our support team is here to guide you through verification, payments, pickup, and everything you need for
-          a smooth rental experience.</p>
-      </div>
-      <a href="{% url 'vehicles:search' %}" class="btn btn-light btn-lg">Browse vehicles</a>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== HOW RIDENEST WORKS ===================== -->
-<section class="home-section how-works-section reveal-el" id="how-it-works" aria-labelledby="process-title">
-  <div class="container">
-    <div class="section-header">
-      <p class="section-kicker">Getting started</p>
-      <h2 id="process-title">How RideNest works</h2>
-      <p>Three steps between you and your next journey.</p>
-    </div>
-
-    <div class="process-route">
-      <svg class="process-route-line" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="60" y1="20" x2="940" y2="20" stroke="var(--color-border)" stroke-width="2" />
-        <line x1="60" y1="20" x2="940" y2="20" stroke="var(--color-primary)" stroke-width="2" stroke-dasharray="1 10"
-          stroke-linecap="round" />
-      </svg>
-
-      <div class="process-step">
-        <span class="process-step-marker">01</span>
-        <div class="process-step-body">
-          <i class="bi bi-search" aria-hidden="true"></i>
-          <h3>Search</h3>
-          <p>Browse verified vehicles by city, type, and availability.</p>
-        </div>
-      </div>
-
-      <div class="process-step">
-        <span class="process-step-marker">02</span>
-        <div class="process-step-body">
-          <i class="bi bi-calendar2-check-fill" aria-hidden="true"></i>
-          <h3>Book</h3>
-          <p>Send a request and get confirmation from the owner.</p>
-        </div>
-      </div>
-
-      <div class="process-step">
-        <span class="process-step-marker">03</span>
-        <div class="process-step-body">
-          <i class="bi bi-signpost-2-fill" aria-hidden="true"></i>
-          <h3>Drive</h3>
-          <p>Pick up your ride and head out on the road.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== WHAT RENTERS ARE SAYING ===================== -->
-<section class="home-section home-section-muted testimonials-section reveal-el" aria-labelledby="testimonials-title">
-  <div class="container">
-    <div class="section-header">
-      <p class="section-kicker">Traveller stories</p>
-      <h2 id="testimonials-title">What renters are saying</h2>
-      <p>Early feedback from people exploring Nepal with RideNest.</p>
-
-      <div class="testimonial-trust-badges">
-        <span class="testimonial-trust-badge"><i class="bi bi-star-fill" aria-hidden="true"></i> 4.9<span
-            class="muted-slash">/5</span> average rating</span>
-        <span class="testimonial-trust-badge"><i class="bi bi-people-fill" aria-hidden="true"></i> 500+ happy
-          renters</span>
-        <span class="testimonial-trust-badge"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified
-          renters only</span>
-      </div>
-    </div>
-
-    <div class="testimonial-grid">
-      <article class="testimonial-card">
-        <div class="testimonial-rating" aria-label="5 out of 5 stars">
-          <i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i
-            class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i
-            class="bi bi-star-fill" aria-hidden="true"></i>
-        </div>
-        <p>"We needed an SUV on short notice for a family trip and found one within minutes. The whole process felt
-          effortless from search to pickup."</p>
-        <div class="testimonial-author">
-          <span class="testimonial-avatar" aria-hidden="true">S</span>
-          <div>
-            <strong>Saugat G. <i class="bi bi-patch-check-fill testimonial-verified" aria-hidden="true"
-                title="Verified renter"></i></strong>
-            <span>Kathmandu</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="testimonial-card">
-        <div class="testimonial-rating" aria-label="5 out of 5 stars">
-          <i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i
-            class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i
-            class="bi bi-star-fill" aria-hidden="true"></i>
-        </div>
-        <p>"Booking a motorcycle for our Pokhara trip was simple, and the owner was easy to reach the whole
-          time."</p>
-        <div class="testimonial-author">
-          <span class="testimonial-avatar" aria-hidden="true">A</span>
-          <div>
-            <strong>Dikshan G. <i class="bi bi-patch-check-fill testimonial-verified" aria-hidden="true"
-                title="Verified renter"></i></strong>
-            <span>Pokhara</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="testimonial-card">
-        <div class="testimonial-rating" aria-label="5 out of 5 stars">
-          <i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i
-            class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i
-            class="bi bi-star-fill" aria-hidden="true"></i>
-        </div>
-        <p>"As a first-time host, the listing process was clear and I had my first booking within a week."</p>
-        <div class="testimonial-author">
-          <span class="testimonial-avatar" aria-hidden="true">P</span>
-          <div>
-            <strong>Sujal G. <i class="bi bi-patch-check-fill testimonial-verified" aria-hidden="true"
-                title="Verified renter"></i></strong>
-            <span>Chitwan</span>
-          </div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="cta-banner reveal-el" aria-labelledby="cta-title">
-  <div class="container">
-    <div class="cta-banner-inner">
-      <h2 id="cta-title">Ready to hit the road?</h2>
-      <p>Join travellers and vehicle owners already using RideNest across Nepal.</p>
-      <a href="{% url 'vehicles:marketplace' %}" class="btn btn-light btn-lg">Browse vehicles <i
-          class="bi bi-arrow-right" aria-hidden="true"></i></a>
-    </div>
-  </div>
-</section>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    "use strict";
-    var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // ---- Scroll reveal ----
-    var revealEls = document.querySelectorAll(".reveal-el");
-
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      revealEls.forEach(function (el) { el.classList.add("is-visible"); });
-    } else {
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-
-      revealEls.forEach(function (el) { observer.observe(el); });
-    }
-
-    // ---- Animated stat counters ----
-    if (!prefersReducedMotion) {
-      var counters = document.querySelectorAll("[data-count-to]");
-
-      var counterObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-
-          var el = entry.target;
-          var target = parseFloat(el.getAttribute("data-count-to"));
-          var suffix = el.getAttribute("data-count-suffix") || "";
-          var decimals = parseInt(el.getAttribute("data-count-decimal") || "0", 10);
-          var duration = 1100;
-          var start = null;
-
-          function step(timestamp) {
-            if (!start) start = timestamp;
-            var progress = Math.min((timestamp - start) / duration, 1);
-            var value = target * progress;
-            el.textContent = value.toFixed(decimals) + suffix;
-
-            if (progress < 1) {
-              window.requestAnimationFrame(step);
-            } else {
-              el.textContent = target.toFixed(decimals) + suffix;
-            }
-          }
-
-          window.requestAnimationFrame(step);
-          counterObserver.unobserve(el);
-        });
-      }, { threshold: 0.5 });
-
-      counters.forEach(function (el) { counterObserver.observe(el); });
-    }
-  });
-</script>
 {% endblock %}
