@@ -1,11 +1,14 @@
-{% block content %}
+{% extends "base.html" %}
 {% load static %}
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/register.css' %}">
+{% block title %}Become a host | RideNest{% endblock %}
 
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/register.css' %}">
+{% endblock %}
+
+{% block content %}
 <section class="host-register">
 
     <!-- LEFT HERO -->
@@ -26,9 +29,9 @@
             </h1>
 
             <p>
-                Join Nepal's growing vehicle rental marketplace.
-                List your vehicle once and start receiving bookings
-                from verified renters across the country.
+                List your vehicle on RideNest and rent it out on the days
+                you are not using it. You set the price, and you approve
+                every booking.
             </p>
 
             <div class="hero-features">
@@ -39,8 +42,8 @@
                     </div>
 
                     <div>
-                        <h4>Verified Renters</h4>
-                        <p>Identity verified customers.</p>
+                        <h4>You approve every request</h4>
+                        <p>No booking is confirmed until you accept it.</p>
                     </div>
                 </div>
 
@@ -50,8 +53,8 @@
                     </div>
 
                     <div>
-                        <h4>Secure Payments</h4>
-                        <p>Fast and protected payouts.</p>
+                        <h4>Set your own price</h4>
+                        <p>Choose your daily rate and security deposit.</p>
                     </div>
                 </div>
 
@@ -61,8 +64,8 @@
                     </div>
 
                     <div>
-                        <h4>Nationwide Reach</h4>
-                        <p>Bookings from across Nepal.</p>
+                        <h4>Reviewed listings</h4>
+                        <p>Our team checks each vehicle before it goes live.</p>
                     </div>
                 </div>
 
@@ -72,38 +75,9 @@
                     </div>
 
                     <div>
-                        <h4>24/7 Support</h4>
-                        <p>Our team is always here to help.</p>
+                        <h4>Reviews from real rentals</h4>
+                        <p>Only renters with a completed booking can review.</p>
                     </div>
-                </div>
-
-            </div>
-
-            <div class="earnings-card">
-
-                <small>Average Monthly Earnings</small>
-
-                <h2>Rs. 55,000</h2>
-
-                <p>Based on active RideNest hosts</p>
-
-                <div class="earn-stats">
-
-                    <div>
-                        <strong>50+</strong>
-                        <span>Vehicles</span>
-                    </div>
-
-                    <div>
-                        <strong>10+</strong>
-                        <span>Cities</span>
-                    </div>
-
-                    <div>
-                        <strong>4.9★</strong>
-                        <span>Rating</span>
-                    </div>
-
                 </div>
 
             </div>
@@ -114,7 +88,7 @@
 
     <!-- RIGHT SIDE -->
 
-    <main class="register-side">
+    <div class="register-side">
 
         <div class="register-card">
 
@@ -127,7 +101,7 @@
                 <h2>Create your account</h2>
 
                 <p>
-                    Register today and start your journey as a trusted RideNest host.
+                    Create your host account, then add your first vehicle for review.
                 </p>
 
             </div>
@@ -194,19 +168,11 @@
                 <div class="secure-info">
 
                     <div class="secure-item">
-                        🔒 Your information is encrypted
-                    </div>
-
-                    <div class="secure-item">
                         ✓ No listing fees
                     </div>
 
                     <div class="secure-item">
                         ✓ Free account
-                    </div>
-
-                    <div class="secure-item">
-                        ✓ Secure registration
                     </div>
 
                 </div>
@@ -233,7 +199,7 @@
             </div>
         </div>
 
-    </main>
+    </div>
 
 </section>
 

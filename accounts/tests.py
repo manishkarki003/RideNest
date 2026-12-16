@@ -61,6 +61,66 @@ class RegistrationTests(AccountTestCase):
         self.assertIsNotNone(user.updated_at)
 
 
+class HostRegistrationPageTests(AccountTestCase):
+    removed_claims = (
+        "Average Monthly Earnings", "Rs. 55,000", "Based on active RideNest hosts",
+        "50+", "10+", "4.9", "Verified Renters", "verified renters", "Secure Payments",
+        "Nationwide", "24/7", "trusted", "encrypted", "Secure registration",
+    )
+
+    def valid_data(self, **overrides):
+        data = {
+            "full_name": "Ram Thapa", "username": "ramhost", "email": "ram@example.com",
+            "phone_number": "+977 9800000001", "address": "Pokhara",
+            "password1": self.password, "password2": self.password,
+        }
+        data.update(overrides)
+        return data
+
+    def test_page_uses_base_layout_and_title(self):
+        response = self.client.get(reverse("accounts:register_host"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "accounts/register_host.html")
+        self.assertTemplateUsed(response, "base.html")
+        self.assertContains(response, "<title>Become a host | RideNest</title>", html=False)
+        self.assertContains(response, '<meta name="viewport"', html=False)
+        self.assertContains(response, 'class="site-header"', html=False)
+        self.assertContains(response, 'class="site-footer"', html=False)
+        self.assertEqual(response.content.decode().count("<main"), 1)
+
+    def test_page_shows_supported_benefits_only(self):
+        response = self.client.get(reverse("accounts:register_host"))
+        for benefit in (
+            "You approve every request", "No booking is confirmed until you accept it.",
+            "Set your own price", "Choose your daily rate and security deposit.",
+            "Reviewed listings", "Our team checks each vehicle before it goes live.",
+            "Reviews from real rentals", "Only renters with a completed booking can review.",
+        ):
+            self.assertContains(response, benefit)
+        for claim in self.removed_claims:
+            self.assertNotContains(response, claim)
+        self.assertNotContains(response, "earnings-card")
+
+    def test_valid_host_registration_creates_owner(self):
+        response = self.client.post(reverse("accounts:register_host"), self.valid_data())
+        self.assertRedirects(response, reverse("core:home"))
+        user = User.objects.get(username="ramhost")
+        self.assertEqual(user.role, User.Role.OWNER)
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+
+    def test_invalid_host_registration_shows_errors(self):
+        response = self.client.post(
+            reverse("accounts:register_host"),
+            self.valid_data(email="", password2="Mismatch123!"),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "accounts/register_host.html")
+        self.assertContains(response, "has-error")
+        self.assertContains(response, "This field is required.")
+        self.assertContains(response, "didn")  # Django's password mismatch message
+        self.assertFalse(User.objects.filter(username="ramhost").exists())
+
+
 class LoginLogoutTests(AccountTestCase):
     def setUp(self):
         self.user = self.create_user()

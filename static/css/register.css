@@ -2,7 +2,9 @@
    RIDENEST - HOST REGISTRATION
 ========================================================== */
 
-:root{
+/* Page tokens are scoped to .host-register so they do not override
+   the site-wide --radius-* and --shadow-* tokens in site.css. */
+.host-register{
     --primary:#2563eb;
     --primary-dark:#1d4ed8;
     --dark:#0f172a;
@@ -25,19 +27,6 @@
     --transition:.28s ease;
 }
 
-*,
-*::before,
-*::after{
-    box-sizing:border-box;
-}
-
-body{
-    margin:0;
-    background:var(--bg);
-    font-family:"Inter",sans-serif;
-    color:var(--text);
-}
-
 /* ==========================================================
    PAGE LAYOUT
 ========================================================== */
@@ -47,6 +36,8 @@ body{
     display:grid;
     grid-template-columns:42% 58%;
     background:var(--bg);
+    font-family:"Inter",sans-serif;
+    color:var(--text);
 }
 
 /* ==========================================================
@@ -57,7 +48,7 @@ body{
     position:relative;
     overflow:hidden;
     display:flex;
-    align-items:flex-start;   
+    align-items:center;
     justify-content:center;
     padding:64px 70px 70px;
     isolation:isolate;
@@ -138,6 +129,7 @@ body{
     font-size:54px;
     line-height:1.08;
     font-weight:800;
+    color:#fff;
     margin:0 0 24px;
 }
 
@@ -190,6 +182,7 @@ body{
 .feature-card h4{
     margin:0 0 6px;
     font-size:16px;
+    font-weight:700;
     color:#fff;
 }
 
@@ -197,59 +190,6 @@ body{
     margin:0;
     color:rgba(255,255,255,.78);
     font-size:14px;
-}
-
-/* ==========================================================
-   EARNINGS CARD
-========================================================== */
-
-.earnings-card{
-    margin-top:42px;
-    background:rgba(255,255,255,.14);
-    border:1px solid rgba(255,255,255,.18);
-    backdrop-filter:blur(20px);
-    border-radius:24px;
-    padding:26px;
-    box-shadow:var(--shadow-lg);
-}
-
-.earnings-card small{
-    display:block;
-    color:#dbeafe;
-    font-size:13px;
-    margin-bottom:8px;
-}
-
-.earnings-card h2{
-    font-size:42px;
-    color:#fff;
-    margin:0;
-}
-
-.earnings-card p{
-    margin:8px 0 22px;
-    color:#dbeafe;
-}
-
-.earn-stats{
-    display:flex;
-    justify-content:space-between;
-    gap:20px;
-}
-
-.earn-stats div{
-    display:flex;
-    flex-direction:column;
-}
-
-.earn-stats strong{
-    font-size:24px;
-    color:#fff;
-}
-
-.earn-stats span{
-    font-size:13px;
-    color:#dbeafe;
 }
 
 /* ==========================================================
