@@ -27,14 +27,14 @@
     width:280px;
     height:280px;
     top:18px;
-    right:-90px;
+    right:0;
     background:radial-gradient(circle, rgba(37,99,235,.14) 0%, rgba(37,99,235,0) 70%);
 }
 
 .public-detail::after{
     width:320px;
     height:320px;
-    left:-110px;
+    left:0;
     top:340px;
     background:radial-gradient(circle, rgba(16,185,129,.10) 0%, rgba(16,185,129,0) 72%);
 }

@@ -15,14 +15,19 @@ body{
 
 /* Full-bleed background: breaks .market-hero out of the centered
    1400px container so the gradient spans the full viewport width
-   instead of appearing as a boxed rectangle with white side gutters. */
+   instead of appearing as a boxed rectangle with white side gutters.
+   <main> is a size container (this file only loads on the marketplace),
+   so 50cqi is half the width of <main>, which excludes the scrollbar;
+   100vw includes it and caused sideways scrolling. The vw line is the
+   fallback for browsers without container query units. */
+main{
+    container-type:inline-size;
+}
+
 .market-hero{
-    width:100vw;
     position:relative;
-    left:50%;
-    right:50%;
-    margin-left:-50vw;
-    margin-right:-50vw;
+    margin-inline:calc(50% - 50vw);
+    margin-inline:calc(50% - 50cqi);
 
     padding:56px 24px 44px;
     text-align:center;

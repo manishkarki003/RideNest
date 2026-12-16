@@ -704,6 +704,24 @@
     .booking-page .booking-card-meta { grid-template-columns: 1fr; }
     .booking-page .btn-action { width: 100%; }
     .booking-page .filter-tabs { overflow-x: auto; flex-wrap: nowrap; }
+
+    /* Scroll hint: a soft shadow shows on whichever side has more tabs.
+       The two "local" fades scroll with the tabs and cover the two fixed
+       shadows when the strip is at that end. */
+    .booking-page .filter-tabs {
+        scroll-snap-type: x proximity;
+        scrollbar-width: thin;
+        overscroll-behavior-x: contain;
+        background:
+            linear-gradient(90deg, var(--bp-bg) 30%, rgba(248, 250, 252, 0)) left center / 32px 100% no-repeat local,
+            linear-gradient(270deg, var(--bp-bg) 30%, rgba(248, 250, 252, 0)) right center / 32px 100% no-repeat local,
+            radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, .18), rgba(15, 23, 42, 0)) left center / 14px 100% no-repeat scroll,
+            radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, .18), rgba(15, 23, 42, 0)) right center / 14px 100% no-repeat scroll;
+    }
+    .booking-page .filter-tab { flex: none; scroll-snap-align: start; }
+    /* Keep the active underline inside the scrolling strip; at -1px it
+       added a 1px vertical scroll. */
+    .booking-page .filter-tab::after { bottom: 0; }
 }
 .booking-detail-page .back-link{margin-bottom:22px}
 .booking-detail-page .back-link a{display:inline-flex;align-items:center;gap:8px;color:#64748B;font-size:.92rem;font-weight:600;text-decoration:none;transition:color .2s var(--bp-ease),transform .2s var(--bp-ease)}
