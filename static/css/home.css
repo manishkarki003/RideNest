@@ -253,13 +253,14 @@
 }
 
 @media (min-width: 1200px) {
+
     .home-vehicles--count-1 .home-vehicle--more,
     .home-vehicles--count-2 .home-vehicle--more {
         display: block;
     }
 
-    .home-vehicles--count-4 > li:nth-child(n + 4),
-    .home-vehicles--count-5 > li:nth-child(n + 4) {
+    .home-vehicles--count-4>li:nth-child(n + 4),
+    .home-vehicles--count-5>li:nth-child(n + 4) {
         display: none;
     }
 }
@@ -806,6 +807,7 @@
 }
 
 @media (max-width: 991.98px) {
+
     /* Text, photo, search. */
     .home-hero {
         padding: 24px 0 32px;
@@ -901,6 +903,7 @@
 
     .home-vehicle {
         flex: 0 0 82%;
+        min-width: 0;
         scroll-snap-align: start;
     }
 
@@ -909,8 +912,9 @@
         display: block;
     }
 
-    .home-destinations > li {
+    .home-destinations>li {
         flex: 0 0 74%;
+        min-width: 0;
         scroll-snap-align: start;
     }
 
@@ -1073,6 +1077,7 @@
 }
 
 @media (max-width: 576px) {
+
     .home-vehicles,
     .home-destinations {
         --home-gutter: 14px;
@@ -1080,6 +1085,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .home-vehicle__card,
     .home-category,
     .home-destination {
