@@ -1,0 +1,48 @@
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__top">
+        <div class="site-footer__about">
+          <a href="{% url 'core:home' %}" class="site-footer__brand"><span class="site-footer__ride">Ride</span><span class="site-footer__nest">Nest</span></a>
+          <p>Rent cars, bikes and vans from local owners in Nepal.</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="Footer">
+          <div class="site-footer__group">
+            <p class="site-footer__heading">Explore</p>
+            <ul role="list">
+              <li><a href="{% url 'vehicles:marketplace' %}">Browse vehicles</a></li>
+              <li><a href="{% url 'core:home' %}#how-it-works">How it works</a></li>
+            </ul>
+          </div>
+          {% if not user.is_authenticated or user.role == 'owner' %}
+          <div class="site-footer__group">
+            <p class="site-footer__heading">Hosts</p>
+            <ul role="list">
+              {% if user.is_authenticated %}
+              <li><a href="{% url 'vehicles:mine' %}">My vehicles</a></li>
+              <li><a href="{% url 'bookings:manage' %}">Booking requests</a></li>
+              {% else %}
+              <li><a href="{% url 'accounts:register_host' %}">Become a host</a></li>
+              {% endif %}
+            </ul>
+          </div>
+          {% endif %}
+          <div class="site-footer__group">
+            <p class="site-footer__heading">Account</p>
+            <ul role="list">
+              {% if user.is_authenticated %}
+              <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
+              <li><a href="{% url 'bookings:history' %}">My bookings</a></li>
+              {% else %}
+              <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+              <li><a href="{% url 'accounts:register' %}">Create an account</a></li>
+              {% endif %}
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <span>&copy; {% now "Y" %} RideNest. All rights reserved.</span>
+        <span>Made by <a href="https://www.manishk.com.np/" target="_blank" rel="noopener noreferrer">Manish<span class="visually-hidden"> (opens in a new tab)</span></a></span>
+      </div>
+    </div>
+  </footer>
