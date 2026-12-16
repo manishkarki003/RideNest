@@ -121,6 +121,19 @@ class HostRegistrationPageTests(AccountTestCase):
         self.assertFalse(User.objects.filter(username="ramhost").exists())
 
 
+class RegistrationAutofocusTests(AccountTestCase):
+    def test_registration_pages_do_not_autofocus_a_field(self):
+        for name in ("accounts:register", "accounts:register_host"):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, "autofocus")
+
+    def test_login_page_still_autofocuses_username(self):
+        response = self.client.get(reverse("accounts:login"))
+        self.assertContains(response, "autofocus")
+
+
 class LoginLogoutTests(AccountTestCase):
     def setUp(self):
         self.user = self.create_user()

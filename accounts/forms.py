@@ -13,6 +13,12 @@ class RegistrationForm(UserCreationForm):
 
     role = User.Role.MEMBER
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # UserCreationForm autofocuses the username field, which makes phones
+        # scroll past the page intro on load. HostRegistrationForm inherits this.
+        self.fields["username"].widget.attrs.pop("autofocus", None)
+
     def clean_email(self):
         email = self.cleaned_data["email"].lower()
         if User.objects.filter(email__iexact=email).exists():
